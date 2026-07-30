@@ -7,5 +7,5 @@ from conventions import compounding
 def add_bills(curve, bills):
     for bill in bills:
         t = curve.time(bill.maturity)
-        df = bill.price / bill.face
+        df = bill.price / bill.principal
         curve.add_node(t, compounding.zero_from_df(df, t))

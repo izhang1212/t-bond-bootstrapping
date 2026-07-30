@@ -8,7 +8,7 @@ from datetime import date
 class Bill:
     maturity: date
     price: float          # clean, per `face`
-    face: float = 100.0
+    principal: float = 100.0
 
 
 @dataclass
@@ -17,7 +17,7 @@ class CouponBond:
     coupon_rate: float    # annual, decimal
     price: float          # clean quote, per `face`
     frequency: int = 2    # semiannual
-    face: float = 100.0
+    principal: float = 100.0
 
 
 VALUATION = date(2026, 1, 1)
@@ -26,9 +26,10 @@ VALUATION = date(2026, 1, 1)
 BILLS = [
     Bill(date(2026, 2, 1), 99.16),   # ~1 month
     Bill(date(2026, 3, 1), 98.36),   # ~2 months
-    Bill(date(2026, 4, 1), 97.50),   # 3 months   (Hull)
-    Bill(date(2026, 7, 1), 94.90),   # 6 months   (Hull)
-    Bill(date(2027, 1, 1), 90.00),   # 1 year     (Hull)
+    Bill(date(2026, 4, 1), 97.50),   # 3 months   
+    Bill(date(2026, 7, 1), 94.90),   # 6 months   
+    Bill(date(2026, 10, 1), 92.40),   # 9 months   
+    Bill(date(2027, 1, 1), 90.00),   # 1 year     
 ]
 
 # Coupon bonds, semiannual, one every 6 months from 1.5y to 5y.
