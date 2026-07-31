@@ -7,33 +7,32 @@
 **Goal**: Learn fixed-income math and concepts (bootstrapping, bond pricing, quoted futures)via Hull book, and then implement what I learned in an end-to-end program so each concept can be understood well enough to produce actaul numbers for given inputs.
 
 **Process**: An end-to-end bond pipeline, each stage feeding the next:
-
-1. Raw synthetic Treasury quotes
+1. Raw synthetic Treasury quotes (bonds and bills)
 2. Bootstrapped zero curve
 3. Pricing an arbitrary bond off that curve
 4. Valuing a bond futures contract on top of it
 
-Every stage is also rendered as a step-by-step "process" plot — known inputs, Hull's formula, the plugged-in numbers, the result — the way the textbook walks through a worked example, so the math is visible, not just the final number. Nothing in the plots is hardcoded: change a price or add a bond and every downstream number and plot updates with it.
 
 ## Sections
 
 ### Curve Stripping / Bootstrapping
 
-Builds a continuously-compounded zero curve from synthetic Treasury quotes, following Hull's bootstrap method: work outward from the shortest maturity, so that every rate needed to price the next instrument has already been solved on the curve. Between solved nodes the curve interpolates linearly on the zero rate; beyond either end it's held flat.
+Builds a continuously-compounded zero curve from synthetic Treasury quotes, following Hull's bootstrap method: work outward from the shortest maturity, so that every rate needed to price the next instrument has already been solved on the curve. 
+Between solved nodes the curve interpolates linearly on the zero rate; beyond either end it's held flat.
 
-**T-Bills**: Zero-coupon, so no bootstrapping algebra is needed — each bill's price directly gives its discount factor (`price / principal`), and the continuously compounded zero rate is backed out with `-ln(df) / t`.
+**T-Bills**: Zero-coupon, so no bootstrapping algebra is needed; each bill's price directly gives its discount factor (`price / principal`), and the continuously compounded zero rate is backed out with `-ln(df) / t`.
 
 **T-Bonds**: Coupon bonds are stripped in ascending order of maturity. Every coupon before maturity is discounted off zero rates already on the curve; the final payment (coupon + principal) is the only unknown, so its discount factor is solved directly from `price = PV(known coupons) + (final coupon + principal) * DF`, and the zero rate follows from that discount factor.
 
 ### Pricing
 
-Once the curve exists, any bond — not just the ones used to build it — can be priced off it.
+Once the curve exists, any bond can be priced off it. Given a bond's terms (principal, coupon rate, compounding frequency, and maturity), we can find its cash and clean price.
 
-**Cash & clean price**: Every remaining cash flow is discounted off the curve and summed to a cash (dirty) price; subtracting accrued interest gives the clean (quoted) price — the one actually seen in market quotes.
+**Cash & clean price**: Every remaining cash flow is discounted off the curve and summed to a cash (dirty) price; subtracting accrued interest gives the clean (quoted) price: the one actually seen in market quotes.
 
 **Accrued interest**: A bond is usually bought mid-coupon-period, so part of the next coupon has already been earned by the seller. Accrued interest is that earned-but-unpaid slice — coupon payment × (days since the last coupon / days in the current coupon period) — using the ACT/ACT ICMA day-count convention.
 
-**Yield**: A bond's continuously-compounded yield can also be solved for (Newton-Raphson on the single rate that reproduces its price), along with the par yield for a given maturity — the coupon rate that would make a bond of that maturity trade at par off the curve.
+**Yield**: A bond's continuously-compounded yield can also be solved for (Newton-Raphson on the single rate that reproduces its price), along with the par yield for a given maturity; the coupon rate that would make a bond of that maturity trade at par off the curve.
 
 ### Bond Futures
 
