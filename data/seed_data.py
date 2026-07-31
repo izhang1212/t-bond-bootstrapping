@@ -19,6 +19,17 @@ class CouponBond:
     frequency: int = 2    # semiannual
     principal: float = 100.0
 
+# --- Bond futures contract (Hull Ch 6) ---
+# A deliverable is a bond plus its quoted clean price -> reuse CouponBond.
+# Conversion factors are computed (futures/conversion_factor.py), not stored.
+DELIVERY_DATE = date(2026, 9, 28)          # ~270 days out, mid coupon period
+SETTLEMENT_FUTURES_PRICE = 100.00          # the one quoted futures price we are handed
+
+DELIVERABLES = [
+    CouponBond(date(2041, 7, 1), 0.12, 118.00),
+    CouponBond(date(2042, 1, 1), 0.08, 88.00),
+    CouponBond(date(2040, 1, 1), 0.10, 102.00),
+]
 
 VALUATION = date(2026, 1, 1)
 

@@ -4,14 +4,17 @@
 from conventions import dates
 
 # Given a bond, give current accured interest at now (valuation) date
-def accrued_interest(bond, valuation):
-    yf = dates.accrued_year_fraction(valuation, bond.maturity, bond.frequency)
-    return bond.coupon_rate * bond.face * yf
+from conventions import dates
 
-# Return clean price given cash price
-def clean_from_cash(cash_price, bond, valuation):
-    return cash_price - accrued_interest(bond, valuation)
 
-# Return cash price from clean price
-def cash_from_clean(clean_price, bond, valuation):
-    return clean_price + accrued_interest(bond, valuation)
+def accrued_interest(bond, settlement):
+    yf = dates.accrued_year_fraction(settlement, bond.maturity, bond.frequency)
+    return bond.coupon_rate * bond.principal * yf
+
+
+def clean_from_cash(cash_price, bond, settlement):
+    return cash_price - accrued_interest(bond, settlement)
+
+
+def cash_from_clean(clean_price, bond, settlement):
+    return clean_price + accrued_interest(bond, settlement)
